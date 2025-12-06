@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="laser_livox">
+
+    <xacro:property name="M_PI" value="3.1415926"/>
+
+    <joint name="laser_joint" type="fixed">
+        <parent link="chassis_top_link"/>
+        <child link="livox_avia"/>
+        
+        <origin xyz="1.25 0 2.9" rpy="0 0 0"/>
+    </joint>
+
+    <link name="livox_avia">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://livox_laser_simulation/meshes/livox_mid40.dae">
+                    <scale>1 1 1</scale>
+                </mesh>
+            </geometry>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="0.1 0.06 0.06"/>
+            </geometry>
+        </collision>
+        <inertial>
+            <mass value="0.1"/>
+            <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+        </inertial>
+    </link>
+
+    <gazebo reference="livox_avia">
+        <sensor type="ray" name="livox_avia">
+            <pose>0 0 0 0 0 0</pose>
+            <visualize>true</visualize>
+            <update_rate>10</update_rate>
+            <plugin name="gazebo_ros_laser_controller" filename="/home/huangliang/agv_ws/devel/lib/liblivox_laser_simulation.so">
+                <ray>
+                    <scan>
+                        <horizontal>
+                            <samples>100</samples>
+                            <resolution>1</resolution>
+                            <min_angle>${-70/180*M_PI}</min_angle>
+                            <max_angle>${70/180*M_PI}</max_angle>
+                        </horizontal>
+                        <vertical>
+                            <samples>360</samples>
+                            <resolution>1</resolution>
+                            <min_angle>${-38/180*M_PI}</min_angle>
+                            <max_angle>${38/180*M_PI}</max_angle>
+                        </vertical>
+                    </scan>
+                    <range>
+                        <min>0.1</min>
+                        <max>200.0</max>
+                        <resolution>0.002</resolution>
+                    </range>
+                    <noise>
+                        <type>gaussian</type>
+                        <mean>0.0</mean>
+                        <stddev>0.01</stddev>
+                    </noise>
+                </ray>
+                <visualize>true</visualize>
+                <samples>24000</samples>
+                <downsample>1</downsample>
+                <csv_file_name>/home/huangliang/agv_ws/src/livox_laser_simulation/scan_mode/avia.csv</csv_file_name>
+                <ros_topic>livox/lidar</ros_topic>
+                <publish_pointcloud_type>1</publish_pointcloud_type>
+                <frame_name>livox_avia</frame_name>
+            </plugin>
+        </sensor>
+    </gazebo>
+
+</robot>

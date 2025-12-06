@@ -1,0 +1,26 @@
+<launch>
+  <arg name="world_file" value="$(find forklift_sim)/worlds/box_env.world"/>
+  
+  <arg name="rviz_config" value="$(find forklift_sim)/rviz/default.rviz"/> 
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world_file)"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="gui" value="true"/>
+    <arg name="headless" value="false"/>
+  </include>
+
+  <param name="robot_description" command="$(find xacro)/xacro '$(find forklift_sim)/urdf/forklift.xacro'" />
+
+  <node name="spawn_forklift" pkg="gazebo_ros" type="spawn_model" 
+        args="-urdf -param robot_description -model forklift_bot -x 0 -y 0 -z 0.2" />
+
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
+
+  <node name="smart_forklift_node" pkg="forklift_sim" type="smart_forklift.py" output="screen" />
+
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(arg rviz_config)" />
+
+</launch>
